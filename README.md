@@ -151,6 +151,28 @@ restart (traced to a likely gap in AgIsoStack++'s own vendored VT server
 reference implementation, not this firmware -- see
 [docs/roadmap.md](docs/roadmap.md#phase-3--minimal-vt-presence)).
 
+## Try it on a PC, without hardware
+
+[`pc/`](pc/) builds `AgIsoRelayBlock.exe`, a virtual relay block for Windows. It runs the firmware's own VT, AUX-N,
+interlock, DM1, relay and input driver code, with the same AgIsoStack++ version, on a simulated board. It connects over
+TCP to [can-tcp-hub](https://github.com/gunicsba/can-tcp-hub), so it can share a bus with
+[AgIsoVirtualTerminal](https://github.com/Open-Agriculture/AgIsoVirtualTerminal) and an AUX-N joystick.
+
+```sh
+cmake -S pc -B build/pc
+cmake --build build/pc --config Release --parallel --target AgIsoRelayBlock HeadlessVT
+build/pc/Release/AgIsoRelayBlock.exe --interface 127.0.0.1:30004
+```
+
+Keys in its window: `1`-`8` switch the digital inputs DI1-DI8, `h` breaks and repairs the relay expander (DM1), `a`
+prints the relays and inputs. The I2C, CAN, WiFi, web page, OTA and LED hardware code is not part of it.
+
+The whole chain is tested with a VT without a screen and a simulated joystick, in about half a minute:
+
+```sh
+python pc/end_to_end.py build/pc/Release <can-tcp-hub.exe>
+```
+
 ## Disclaimer
 
 This is an independent, hobbyist open-source project. It is not affiliated

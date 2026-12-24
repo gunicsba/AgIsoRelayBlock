@@ -20,8 +20,13 @@
 
 // Symbols for the object pool binary embedded via main/CMakeLists.txt's
 // EMBED_FILES (linker-generated, matching the object pool's filename).
+#ifdef ESP_PLATFORM
 extern "C" const uint8_t object_pool_iop_start[] asm("_binary_object_pool_iop_start");
 extern "C" const uint8_t object_pool_iop_end[] asm("_binary_object_pool_iop_end");
+#else  // the virtual relay block, see pc/pool_symbols.cpp
+extern const uint8_t* const object_pool_iop_start;
+extern const uint8_t* const object_pool_iop_end;
+#endif
 
 namespace iso::vt_app {
 
