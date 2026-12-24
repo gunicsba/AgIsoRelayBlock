@@ -50,18 +50,23 @@ class Bench:
     def tell(self, line):
         self.vt.stdin.write((line + "\n").encode())
 
-    def answer(self, begin):
+    def answer(self, begin, strip=None):
         while True:
             line = self.vt.stdout.readline()
             if not line:
                 raise RuntimeError("the VT stopped")
-            text = line.decode("iso-8859-1").strip()
+            text = line.decode("iso-8859-1").strip(strip)
             if text.startswith(begin):
                 return text
 
     def get(self, object_id):
         self.tell(f"get {object_id}")
         return self.answer(f"{object_id} =").split("=", 1)[1].strip()
+
+    def get_raw(self, object_id):
+        """With the spaces the pool reserves."""
+        self.tell(f"get {object_id}")
+        return self.answer(f"{object_id} =", strip="\r\n").split("= ", 1)[1]
 
     def dm1(self):
         self.tell("dm1")
@@ -104,6 +109,7 @@ def functions(b):
     title = b.get(TITLE)
     b.check("pool accepted, version in the title", title.startswith("AgIsoRelayBlock ") and len(title) > 16, title)
     b.check("WiFi panel", b.get(WIFI_SSID).startswith("SSID: AgIsoBlock-DEMO"))
+    b.check("the labels have room for the ! mark", all(len(b.get_raw(label(ch))) >= 3 for ch in range(1, 9)))
     b.check("all relays off at start", b.relays() == "")
 
     b.tell(f"key {key_toggle(1)}")

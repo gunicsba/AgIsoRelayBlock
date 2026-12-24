@@ -396,8 +396,10 @@ def build_pool():
         objects.append(make_output_rectangle(rect_id, RECT_SIZE, RECT_SIZE, fill_id))
         # Label stays below (not inside) the rectangle: black-on-black text
         # would vanish when the indicator fills solid for the ON state.
+        # The trailing space reserves room for vt_app.cpp's "R1!" (disabled by
+        # its DI): a VT refuses a string longer than the pool's.
         objects.append(make_output_string(label_id, LABEL_WIDTH, LABEL_HEIGHT,
-                                          "R{}".format(ch), font_id=ID_FONT_LARGE))
+                                          "R{} ".format(ch), font_id=ID_FONT_LARGE))
 
         # Digital input state indicator: small square, unfilled = inactive,
         # filled = active. No label needed -- position under the matching
